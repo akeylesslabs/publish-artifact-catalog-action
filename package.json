@@ -1,0 +1,26 @@
+{
+  "name": "@akeyless/publish-artifact-catalog-action",
+  "version": "1.0.0",
+  "private": true,
+  "description": "GitHub Action to validate and publish product catalog manifests to the Akeyless Artifacts GCS bucket",
+  "license": "MIT",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "esbuild src/index.ts --bundle --platform=node --target=node24 --format=cjs --minify --outfile=dist/index.js",
+    "test": "esbuild src/merge.ts src/publish.ts --bundle --platform=node --target=node24 --format=esm --out-extension:.js=.mjs --outdir=.test-dist --packages=external && node --test test/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "dependencies": {
+    "@actions/core": "^3.0.1",
+    "@google-cloud/storage": "^9.1.0",
+    "ajv": "^8.20.0",
+    "google-auth-library": "^11.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
