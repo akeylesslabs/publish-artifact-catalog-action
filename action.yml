@@ -1,0 +1,48 @@
+name: Publish Artifact Catalog Entry
+description: Validate and publish a product manifest to catalog/<service_id>.json in a GCS-backed artifacts bucket.
+
+inputs:
+  bucket:
+    description: Target GCS bucket URI (e.g. gs://example-artifacts-bucket)
+    required: true
+  service_id:
+    description: Catalog file ID without .json (must match ^[a-z0-9][a-z0-9-]{0,40}$)
+    required: true
+  release:
+    description: JSON object for the release entry to prepend/replace in releases[]
+    required: false
+    default: ''
+  release_file:
+    description: Path to a JSON file containing the release entry (alternative to release)
+    required: false
+    default: ''
+  product:
+    description: Optional JSON object for product metadata (required when creating catalog/<service_id>.json for the first time)
+    required: false
+    default: ''
+  product_file:
+    description: Optional path to a JSON file containing product metadata
+    required: false
+    default: ''
+  max_releases:
+    description: Maximum number of releases to retain in catalog/<service_id>.json (1-80)
+    required: false
+    default: '80'
+  workload_identity_provider:
+    description: "GCP Workload Identity Provider resource name for keyless OIDC auth (preferred). Requires id-token: write on the caller job. Omit only if the job already configured GCP Application Default Credentials."
+    required: false
+    default: ''
+  service_account:
+    description: GCP service account email to impersonate when workload_identity_provider is set.
+    required: false
+    default: ''
+
+outputs:
+  object_uri:
+    description: Full gs:// URI of the published catalog manifest
+  generation:
+    description: GCS object generation after upload
+
+runs:
+  using: node24
+  main: dist/index.js
