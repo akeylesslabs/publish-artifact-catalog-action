@@ -12,7 +12,7 @@ import {
 
 const WIF_PROVIDER_RE =
   /^projects\/[0-9]+\/locations\/global\/workloadIdentityPools\/[a-z0-9-]+\/providers\/[a-z0-9-]+$/;
-const SA_EMAIL_RE = /^[a-zA-Z0-9._-]+@[a-zA-Z0-9.-]+\.iam\.gserviceaccount\.com$/;
+const SA_EMAIL_RE = /^[a-zA-Z0-9._-]+@([a-zA-Z0-9.-]+)\.iam\.gserviceaccount\.com$/;
 
 export interface CatalogObjectStore {
   read(objectPath: string): Promise<{ generation: string; data: CatalogManifest } | null>;
@@ -34,9 +34,11 @@ export function createOidcStorageClient(params: {
       `Invalid workload_identity_provider '${params.workloadIdentityProvider}'. Expected projects/<number>/locations/global/workloadIdentityPools/<pool>/providers/<provider>.`,
     );
   }
-  if (!SA_EMAIL_RE.test(sa)) {
+  const saMatch = SA_EMAIL_RE.exec(sa);
+  if (!saMatch) {
     throw new Error(`Invalid service_account '${params.serviceAccount}'. Expected a GCP service account email.`);
   }
+  const projectId = saMatch[1];
 
   const audience = `//iam.googleapis.com/${provider}`;
   const oidcAudience = `https://iam.googleapis.com/${provider}`;
@@ -53,7 +55,10 @@ export function createOidcStorageClient(params: {
     },
   });
 
-  return new Storage({ authClient });
+  // Pass projectId explicitly so @google-cloud/storage never calls authClient.getProjectId(),
+  // which would hit cloudresourcemanager.googleapis.com with the WIF host project number and
+  // fail with 403 insufficient scopes under the devstorage.read_write-only token.
+  return new Storage({ authClient, projectId });
 }
 
 function getHttpStatus(err: unknown): number | undefined {
