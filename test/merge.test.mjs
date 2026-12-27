@@ -194,6 +194,13 @@ test('validates bucket URI, service_id, max_releases, and OIDC inputs', () => {
       }),
     /Invalid service_account/,
   );
+
+  const storage = createOidcStorageClient({
+    workloadIdentityProvider: 'projects/123456789012/locations/global/workloadIdentityPools/github/providers/github',
+    serviceAccount: 'catalog-pub@example-project-123.iam.gserviceaccount.com',
+    getIdToken: async () => 'tok',
+  });
+  assert.equal(storage.projectId, 'example-project-123');
 });
 
 test('publishCatalog retries on 412 precondition failure and surfaces non-404 read errors', async () => {

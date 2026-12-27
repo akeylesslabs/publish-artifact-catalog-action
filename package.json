@@ -1,6 +1,6 @@
 {
   "name": "@akeyless/publish-artifact-catalog-action",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "GitHub Action to validate and publish product catalog manifests to the Akeyless Artifacts GCS bucket",
   "license": "MIT",
