@@ -15,7 +15,7 @@
   "dependencies": {
     "@actions/core": "^3.0.1",
     "@google-cloud/storage": "^9.1.0",
-    "ajv": "^8.20.0",
+    "ajv": "^8.21.0",
     "google-auth-library": "^11.4.1"
   },
   "devDependencies": {
